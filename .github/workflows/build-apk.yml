@@ -24,10 +24,10 @@ jobs:
         run: |
           mkdir -p assets
           node -e "const sharp=require('sharp'); Promise.all([sharp('assets/food-logo.svg').resize(1024,1024).png().toFile('assets/icon.png'), sharp({create:{width:2732,height:2732,channels:4,background:'#123d32'}}).composite([{input:'assets/food-logo.svg',width:900,height:900,top:916,left:916}]).png().toFile('assets/splash.png')]).then(()=>console.log('Icon and splash assets ready'))"
-      - name: Generate Android icon resources
-        run: npx capacitor-assets generate --android
       - name: Add Android platform
         run: npx cap add android
+      - name: Generate Android icon resources
+        run: npx capacitor-assets generate --android
       - name: Sync web app to Android
         run: npx cap sync android
       - name: Set up Java
