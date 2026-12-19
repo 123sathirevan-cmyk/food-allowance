@@ -30,6 +30,36 @@ jobs:
         run: npx capacitor-assets generate --android
       - name: Sync web app to Android
         run: npx cap sync android
+      - name: Force Food Allowance launcher icon into Android resources
+        run: |
+          node <<'NODE'
+          const sharp = require('sharp');
+          const fs = require('fs');
+          const path = require('path');
+          const base = 'android/app/src/main/res';
+          const sizes = {
+            'mipmap-mdpi': 48,
+            'mipmap-hdpi': 72,
+            'mipmap-xhdpi': 96,
+            'mipmap-xxhdpi': 144,
+            'mipmap-xxxhdpi': 192
+          };
+          (async () => {
+            for (const [folder, size] of Object.entries(sizes)) {
+              const dir = path.join(base, folder);
+              fs.mkdirSync(dir, { recursive: true });
+              const png = await sharp('assets/icon.png').resize(size, size).png().toBuffer();
+              fs.writeFileSync(path.join(dir, 'ic_launcher.png'), png);
+              fs.writeFileSync(path.join(dir, 'ic_launcher_round.png'), png);
+            }
+            const adaptive = path.join(base, 'mipmap-anydpi-v26');
+            for (const name of ['ic_launcher.xml', 'ic_launcher_round.xml']) {
+              const file = path.join(adaptive, name);
+              if (fs.existsSync(file)) fs.unlinkSync(file);
+            }
+            console.log('Food Allowance logo forced into all launcher PNG densities');
+          })().catch(e => { console.error(e); process.exit(1); });
+          NODE
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
