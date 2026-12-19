@@ -1,0 +1,8 @@
+{
+  "appId": "com.sathirevan.foodallowance",
+  "appName": "Food Allowance",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}
